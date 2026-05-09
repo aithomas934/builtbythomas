@@ -1,22 +1,69 @@
 import { motion } from 'framer-motion';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Globe } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/src/lib/utils';
 import { Link, useLocation } from 'react-router-dom';
-
-const navLinks = [
-  { name: 'Home', href: '/' },
-  { name: 'Work', href: '/work' },
-  { name: 'Services', href: '/services' },
-  { name: 'Process', href: '/process' },
-  { name: 'About', href: '/about' },
-  { name: 'Contact', href: '/contact' },
-];
+import { useLanguage } from '@/src/lib/i18n';
+import { supabase } from '@/src/lib/supabase';
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+  const { language, setLanguage, t } = useLanguage();
+
+  const [navLinks, setNavLinks] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchNav = async () => {
+      // 1. Fetch Explicit Navigation Items
+      const { data: navData } = await supabase
+        .from('navigation_items')
+        .select('*')
+        .eq('location', 'header')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      // 2. Fetch Pages that should show in nav
+      const { data: pageData } = await supabase
+        .from('pages')
+        .select('title, slug')
+        .eq('status', 'published')
+        .eq('show_in_navigation', true)
+        .order('sort_order', { ascending: true });
+
+      const dynamicPageLinks = pageData?.map(p => ({
+        name: p.title,
+        href: `/${p.slug}`,
+        external: false
+      })) || [];
+
+      if (navData && navData.length > 0) {
+        // If we have custom nav items, use them (and maybe append pages if not already linked?)
+        const customLinks = navData.map(i => ({
+          name: i.label,
+          href: i.url,
+          external: i.open_in_new_tab
+        }));
+        setNavLinks(customLinks);
+      } else {
+        // Fallback to hardcoded + dynamic pages
+        const fallbackLinks = [
+          { name: t('nav.work'), href: '/work' },
+          { name: t('nav.services'), href: '/services' },
+          { name: t('nav.industries'), href: '/industries' },
+          { name: t('nav.process'), href: '/process' },
+          { name: t('nav.about'), href: '/about' },
+          { name: t('nav.pricing'), href: '/pricing' },
+          { name: t('nav.insights'), href: '/insights' },
+          { name: t('nav.calculator'), href: '/calculator' },
+          ...dynamicPageLinks
+        ];
+        setNavLinks(fallbackLinks);
+      }
+    };
+    fetchNav();
+  }, [t]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -46,38 +93,59 @@ export function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-8">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
                 className={cn(
-                  "text-sm font-medium transition-colors",
+                  "text-[11px] xl:text-xs font-medium transition-colors whitespace-nowrap",
                   location.pathname === link.href ? "text-primary" : "text-white/70 hover:text-white"
                 )}
               >
                 {link.name}
               </Link>
             ))}
-            <Link to="/contact">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-6 py-2 bg-primary rounded-full text-sm font-semibold flex items-center gap-2 group"
+            
+            <div className="flex items-center gap-4 ml-2 xl:ml-4 pl-4 border-l border-white/10">
+              <button 
+                onClick={() => setLanguage(language === 'en' ? 'nl' : 'en')}
+                className="text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-primary transition-colors flex items-center gap-2"
               >
-                Start a project
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </motion.button>
-            </Link>
+                <Globe className="w-3 h-3" />
+                {language === 'en' ? 'NL' : 'EN'}
+              </button>
+
+              <Link to="/contact">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="px-4 xl:px-6 py-2 bg-primary rounded-full text-[11px] xl:text-xs font-semibold flex items-center gap-2 group whitespace-nowrap"
+                >
+                  {t('nav.contact')}
+                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </motion.button>
+              </Link>
+            </div>
           </nav>
 
           {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-white"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          <div className="lg:hidden flex items-center gap-4">
+            <button 
+              onClick={() => setLanguage(language === 'en' ? 'nl' : 'en')}
+              className="px-3 py-1 glass rounded-full text-[10px] font-bold uppercase tracking-widest text-primary border-white/5"
+            >
+              {language === 'en' ? 'NL' : 'EN'}
+            </button>
+            <button
+              className="text-white"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -87,13 +155,15 @@ export function Header() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
-          className="absolute top-full left-0 right-0 glass mt-4 mx-6 rounded-3xl p-6 md:hidden overflow-hidden"
+          className="absolute top-full left-0 right-0 glass mt-4 mx-6 rounded-3xl p-6 lg:hidden overflow-hidden"
         >
           <nav className="flex flex-col gap-4">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
                 onClick={() => setIsOpen(false)}
                 className={cn(
                   "text-lg font-medium",
@@ -105,7 +175,7 @@ export function Header() {
             ))}
             <Link to="/contact" onClick={() => setIsOpen(false)}>
               <button className="mt-4 px-6 py-4 bg-primary rounded-2xl text-lg font-semibold w-full">
-                Start a project
+                {t('nav.contact')}
               </button>
             </Link>
           </nav>

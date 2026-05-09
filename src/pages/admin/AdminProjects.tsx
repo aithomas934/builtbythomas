@@ -3,6 +3,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/src/lib/supabase';
 import { Plus, Search, Edit2, Trash2, Eye, EyeOff, GripVertical, X, Check, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { AdminSEOSection } from '@/src/components/admin/AdminSEOSection';
 import { useForm } from 'react-hook-form';
 
 export function AdminProjects() {
@@ -79,10 +80,16 @@ export function AdminProjects() {
   };
 
   const onSubmit = async (data: any) => {
+    const slug = data.slug || data.title.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
     const payload = {
       ...data,
-      tags: typeof data.tags === 'string' ? data.tags.split(',').map((t: string) => t.trim()) : data.tags,
-      featured: !!data.featured
+      slug,
+      tags: typeof data.tags === 'string' ? data.tags.split(',').map((t: string) => t.trim()).filter(Boolean) : data.tags,
+      tech_stack: typeof data.tech_stack === 'string' ? data.tech_stack.split(',').map((t: string) => t.trim()).filter(Boolean) : data.tech_stack,
+      features: typeof data.features === 'string' ? data.features.split('\n').map((f: string) => f.trim()).filter(Boolean) : data.features,
+      gallery_images: typeof data.gallery_images === 'string' ? data.gallery_images.split('\n').map((url: string) => url.trim()).filter(Boolean) : data.gallery_images,
+      featured: !!data.featured,
+      sort_order: parseInt(data.sort_order) || 0
     };
 
     if (editingProject) {
@@ -112,17 +119,34 @@ export function AdminProjects() {
     if (project) {
       Object.keys(project).forEach(key => {
         if (key === 'tags') setValue('tags', project.tags?.join(', ') || '');
-        else setValue(key, project[key]);
+        else if (key === 'tech_stack') setValue('tech_stack', project.tech_stack?.join(', ') || '');
+        else if (key === 'features') setValue('features', project.features?.join('\n') || '');
+        else if (key === 'gallery_images') setValue('gallery_images', project.gallery_images?.join('\n') || '');
+        else setValue(key, project[key] ?? '');
       });
     } else {
       reset({
         title: '',
         slug: '',
+        label: '',
         project_type: 'Business website',
-        status: 'draft',
+        business_type: '',
+        status: 'published',
         tags: '',
-        featured: false,
-        featured_image_url: ''
+        tech_stack: '',
+        features: '',
+        problem: '',
+        solution: '',
+        result: '',
+        featured: true,
+        featured_image_url: '',
+        gallery_images: '',
+        sort_order: 0,
+        seo_title: '',
+        seo_description: '',
+        canonical_url: '',
+        og_image_url: '',
+        no_index: false
       });
     }
     setIsModalOpen(true);
@@ -316,17 +340,28 @@ export function AdminProjects() {
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Title</label>
-                    <input {...register('title', { required: true })} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                    <input {...register('title', { required: true })} placeholder="e.g. Modern Car Dealer Platform" className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Slug</label>
-                    <input {...register('slug', { required: true })} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm font-mono" />
+                    <input {...register('slug', { required: true })} placeholder="modern-car-dealer-platform" className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm font-mono" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Project Type</label>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Project Label</label>
+                    <input {...register('label')} placeholder="e.g. Full-stack Webapp" className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Sort Order</label>
+                    <input type="number" {...register('sort_order')} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Project Category</label>
                     <select {...register('project_type')} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm appearance-none cursor-pointer">
                       {[
                         'Business website', 'Interactive website', 'Booking system', 
@@ -356,6 +391,42 @@ export function AdminProjects() {
                     <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Tags (Comma separated)</label>
                     <input {...register('tags')} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
                   </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Tech Stack (Comma separated)</label>
+                    <input {...register('tech_stack')} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Client Type</label>
+                    <input {...register('client_type')} placeholder="e.g. MKB / Lokale ondernemer" className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Project Year</label>
+                    <input {...register('project_year')} placeholder="2024" className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">The Challenge (Problem)</label>
+                    <textarea {...register('problem')} rows={4} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">The Work (Solution)</label>
+                    <textarea {...register('solution')} rows={4} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">The Impact (Result)</label>
+                  <textarea {...register('result')} rows={3} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Key Features (One per line)</label>
+                  <textarea {...register('features')} rows={4} className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-6">
@@ -369,8 +440,25 @@ export function AdminProjects() {
                   </div>
                 </div>
 
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4">Gallery Image URLs (One URL per line)</label>
+                  <textarea {...register('gallery_images')} rows={4} placeholder="https://...&#10;https://..." className="w-full px-6 py-4 rounded-2xl glass border-white/5 focus:border-primary/50 outline-none transition-all text-sm resize-none font-mono" />
+                </div>
+
+                <AdminSEOSection register={register} watch={watch} setValue={setValue} />
+
+                <div className="p-6 rounded-3xl bg-primary/5 border border-primary/20">
+                  <p className="text-xs text-primary font-medium flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" />
+                    Visibility Note: Featured projects appear on the homepage. All published projects appear on the Work page.
+                  </p>
+                </div>
+
                 <div className="flex items-center gap-10 p-6 glass border-white/5 rounded-3xl">
-                  <div className="flex items-center gap-4 cursor-pointer group">
+                  <div 
+                    onClick={() => setValue('status', watch('status') === 'published' ? 'draft' : 'published')}
+                    className="flex items-center gap-4 cursor-pointer group"
+                  >
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
                       watch('status') === 'published' ? "bg-emerald-500/20 text-emerald-500" : "bg-white/5 text-white/20 group-hover:bg-white/10"
@@ -381,10 +469,13 @@ export function AdminProjects() {
                       <p className="text-xs font-bold">Publish instantly</p>
                       <p className="text-[10px] text-white/40 italic">Visible on website immediately</p>
                     </div>
-                    <input type="checkbox" className="hidden" checked={watch('status') === 'published'} onChange={(e) => setValue('status', e.target.checked ? 'published' : 'draft')} />
+                    <input type="checkbox" className="hidden" checked={watch('status') === 'published'} readOnly />
                   </div>
 
-                  <label className="flex items-center gap-4 cursor-pointer group">
+                  <div 
+                    onClick={() => setValue('featured', !watch('featured'))}
+                    className="flex items-center gap-4 cursor-pointer group"
+                  >
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
                       watch('featured') ? "bg-primary/20 text-primary" : "bg-white/5 text-white/20 group-hover:bg-white/10"
@@ -395,8 +486,8 @@ export function AdminProjects() {
                       <p className="text-xs font-bold">Featured Project</p>
                       <p className="text-[10px] text-white/40 italic">Show on homepage</p>
                     </div>
-                    <input type="checkbox" {...register('featured')} className="hidden" />
-                  </label>
+                    <input type="checkbox" className="hidden" checked={watch('featured')} readOnly />
+                  </div>
                 </div>
 
                 <button 

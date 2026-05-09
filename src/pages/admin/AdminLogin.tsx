@@ -1,3 +1,4 @@
+import { SEO } from '../../components/SEO';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { supabase } from '@/src/lib/supabase';
@@ -48,6 +49,7 @@ export function AdminLogin() {
 
   return (
     <div className="min-h-screen bg-dark flex items-center justify-center px-6">
+      <SEO robots="noindex, nofollow" />
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[20%] left-[10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full" />
         <div className="absolute bottom-[20%] right-[10%] w-[40%] h-[40%] bg-secondary/10 blur-[120px] rounded-full" />

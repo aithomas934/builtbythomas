@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion';
+import { useLanguage } from '@/src/lib/i18n';
 
 export function About() {
+  const { language } = useLanguage();
+
   return (
     <section id="about" className="py-32">
       <div className="container mx-auto px-6">
@@ -23,7 +26,7 @@ export function About() {
             
             <div className="absolute -bottom-10 -right-10 p-8 glass rounded-3xl border-white/10 hidden md:block">
               <p className="text-2xl font-bold text-primary">30+</p>
-              <p className="text-xs text-white/40 uppercase tracking-widest">Industry years (XP)</p>
+              <p className="text-xs text-white/40 uppercase tracking-widest">{language === 'en' ? 'Industry projects' : 'Industrie projecten'}</p>
             </div>
           </motion.div>
 
@@ -33,31 +36,38 @@ export function About() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl md:text-5xl font-display font-bold mb-10">
-              Why <span className="text-primary italic">Built by Thomas</span>
+              {language === 'en' ? 'Why' : 'Waarom'} <span className="text-primary italic">Built by Thomas</span>
             </h2>
             <div className="space-y-6 text-white/70 text-lg leading-relaxed">
               <p>
-                I started builtbythomas.nl because many small businesses and local brands deserve 
-                better websites than generic, bloated templates can offer. 
+                {language === 'en' 
+                  ? 'I started builtbythomas.nl because many small businesses and local brands deserve better websites than generic, bloated templates can offer.'
+                  : 'Ik ben builtbythomas.nl begonnen omdat veel kleine bedrijven en lokale merken betere websites verdienen dan wat generieke templates kunnen bieden.'}
               </p>
               <p>
-                A high-quality digital product should be an asset, not a frustration. 
-                I combine my background in UI/UX design with logic-heavy development to build tools 
-                that actually help your business run smoother.
+                {language === 'en'
+                  ? 'A high-quality digital product should be an asset, not a frustration. I combine my background in UI/UX design with logic-heavy development to build tools that actually help your business run smoother.'
+                  : 'Een hoogwaardig digitaal product moet een verrijking zijn, geen frustratie. Ik combineer mijn achtergrond in UI/UX design met logica-gedreven ontwikkeling om tools te bouwen die jouw bedrijf echt helpen soepeler te draaien.'}
               </p>
               <p>
-                Whether you're a local store owner or an entrepreneur with a new vision, 
-                you get a personal partner who understands the technical details so you don't have to.
+                {language === 'en'
+                  ? "Whether you're a local store owner or an entrepreneur with a new vision, you get a personal partner who understands the technical details so you don't have to."
+                  : "Of je nu een lokale winkeleigenaar bent of een ondernemer met een nieuwe visie, je krijgt een persoonlijke partner die de technische details begrijpt, zodat jij dat niet hoeft."}
               </p>
             </div>
             
             <div className="mt-12 grid grid-cols-2 gap-6">
-              {[
+              {(language === 'en' ? [
                 'Practical design',
                 'Custom functionality',
                 'High performance',
                 'Business-centric',
-              ].map(item => (
+              ] : [
+                'Praktisch design',
+                'Maatwerk functionaliteit',
+                'Hoge performance',
+                'Business-centric',
+              ]).map(item => (
                 <div key={item} className="flex items-center gap-3">
                   <div className="w-2 h-2 rounded-full bg-primary" />
                   <span className="text-sm font-medium">{item}</span>
