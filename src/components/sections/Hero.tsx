@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight, MousePointer2, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '@/src/lib/i18n';
 
 export function Hero() {
+  const { t } = useLanguage();
+
   return (
     <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
       {/* Dynamic Background Elements */}
@@ -40,15 +43,15 @@ export function Hero() {
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-primary mb-6"
             >
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              Available for new projects
+              {t('hero.badge')}
             </motion.div>
             
             <h1 className="text-5xl md:text-7xl font-display font-bold leading-[1.1] tracking-tight mb-8">
-              Modern websites and <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent italic">smart webapps</span> for businesses that want more than a template.
+              {t('hero.title')} <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-accent italic">{t('hero.title.accent')}</span> {t('hero.title.suffix')}
             </h1>
             
             <p className="text-lg md:text-xl text-white/60 mb-10 max-w-lg leading-relaxed">
-              From opticians and salons to car dealers and garages—I build modern websites and practical webapps that help businesses work smarter online.
+              {t('hero.subtitle')}
             </p>
 
             <div className="flex flex-col sm:row items-center gap-4">
@@ -58,7 +61,7 @@ export function Hero() {
                   whileTap={{ scale: 0.95 }}
                   className="w-full px-8 py-4 bg-primary text-white rounded-2xl font-bold flex items-center justify-center gap-2 group transition-shadow hover:shadow-[0_0_30px_-5px_rgba(59,130,246,0.6)]"
                 >
-                  Start a project
+                  {t('hero.cta.start')}
                   <ArrowUpRight className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </motion.button>
               </Link>
@@ -68,8 +71,8 @@ export function Hero() {
                   whileTap={{ scale: 0.95 }}
                   className="w-full px-8 py-4 glass text-white rounded-full font-bold flex items-center justify-center gap-2 glass-hover"
                 >
-                  View work
-                  <Play className="w-4 h-4 fill-white" />
+                  {t('hero.cta.work')}
+                  <Play className="w-4 h-4 fill-white text-primary" />
                 </motion.button>
               </Link>
             </div>
@@ -110,7 +113,7 @@ export function Hero() {
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
                 className="absolute top-1/2 right-0 w-1/2 glass rounded-2xl p-4 shadow-xl rotate-[10deg] border-white/20"
               >
-                <div className="text-xs text-white/40 mb-1">Weekly Performance</div>
+                <div className="text-xs text-white/40 mb-1">{t('hero.stats.label')}</div>
                 <div className="text-2xl font-bold text-primary">+82.4%</div>
                 <div className="mt-4 flex items-end gap-1 h-12">
                   {[4, 7, 5, 8, 3, 9, 6].map((h, i) => (

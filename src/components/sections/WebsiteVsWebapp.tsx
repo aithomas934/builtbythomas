@@ -1,14 +1,23 @@
 import { motion } from 'framer-motion';
 import { Monitor, Cpu, CheckCircle2 } from 'lucide-react';
+import { useLanguage } from '@/src/lib/i18n';
 
 export function WebsiteVsWebapp() {
+  const { language } = useLanguage();
+
   return (
     <section className="py-32 bg-white/[0.01]">
       <div className="container mx-auto px-6">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-display font-bold mb-6 italic">Website or webapp?</h2>
-            <p className="text-white/60 text-lg italic">“A website explains your business. A webapp helps your business work.”</p>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-6 italic">
+              {language === 'en' ? 'Website or webapp?' : 'Website of webapp?'}
+            </h2>
+            <p className="text-white/60 text-lg italic">
+              {language === 'en' 
+                ? '“A website explains your business. A webapp helps your business work.”'
+                : '“Een website legt je bedrijf uit. Een webapp helpt je bedrijf werken.”'}
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -25,10 +34,15 @@ export function WebsiteVsWebapp() {
               </div>
               <h3 className="text-3xl font-display font-bold mb-6">Website</h3>
               <p className="text-white/60 mb-8 leading-relaxed">
-                For businesses that want to present their services, story, location, opening hours and brand professionally online.
+                {language === 'en' 
+                  ? 'For businesses that want to present their services, story, location, opening hours and brand professionally online.'
+                  : 'Voor bedrijven die hun diensten, verhaal, locatie, openingstijden en merk professioneel online willen presenteren.'}
               </p>
               <ul className="space-y-4">
-                {['Brand Presentation', 'Service Pages', 'Contact Details', 'Location & Hours', 'Authority Building'].map(item => (
+                {(language === 'en' 
+                  ? ['Brand Presentation', 'Service Pages', 'Contact Details', 'Location & Hours', 'Authority Building']
+                  : ['Merk Presentatie', 'Service Pagina\'s', 'Contactgegevens', 'Locatie & Tijden', 'Autoriteit Opbouwen']
+                ).map(item => (
                   <li key={item} className="flex items-center gap-3 text-sm text-white/80">
                     <CheckCircle2 className="w-4 h-4 text-primary" />
                     {item}
@@ -50,10 +64,15 @@ export function WebsiteVsWebapp() {
               </div>
               <h3 className="text-3xl font-display font-bold mb-6">Webapp</h3>
               <p className="text-white/60 mb-8 leading-relaxed">
-                For businesses that want customers or staff to actually do something online, such as book, manage, or track data.
+                {language === 'en' 
+                  ? 'For businesses that want customers or staff to actually do something online, such as book, manage, or track data.'
+                  : 'Voor bedrijven die willen dat klanten of personeel daadwerkelijk iets online doen, zoals boeken, beheren of data bijhouden.'}
               </p>
               <ul className="space-y-4">
-                {['Booking Systems', 'Client Portals', 'Automotive Inventory', 'Lead Dashboards', 'Internal Tools'].map(item => (
+                {(language === 'en' 
+                  ? ['Booking Systems', 'Client Portals', 'Automotive Inventory', 'Lead Dashboards', 'Internal Tools']
+                  : ['Boekingssystemen', 'Klantenportalen', 'Automotive Voorraad', 'Lead Dashboards', 'Interne Tools']
+                ).map(item => (
                   <li key={item} className="flex items-center gap-3 text-sm text-white/80">
                     <CheckCircle2 className="w-4 h-4 text-primary" />
                     {item}

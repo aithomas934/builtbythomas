@@ -2,52 +2,72 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Globe, Sparkles, CalendarRange, Box, Lock, Car, PencilRuler } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/src/lib/supabase';
+import { useLanguage } from '@/src/lib/i18n';
 
 const iconMap: Record<string, any> = {
   Globe, Sparkles, CalendarRange, Box, Lock, Car, PencilRuler
 };
 
-const staticServices = [
-  {
-    icon_name: 'Globe',
-    title: 'Business Websites',
-    short_description: 'Modern websites for companies that want to present their business professionally online. Built with clear pages, strong structure, fast loading and a design that fits the brand.',
-  },
-  {
-    icon_name: 'Sparkles',
-    title: 'Interactive Websites',
-    short_description: 'Websites that feel alive with motion, smart forms, interactive sections, smooth transitions and clear customer flows.',
-  },
-  {
-    icon_name: 'CalendarRange',
-    title: 'Booking Systems',
-    short_description: 'Online appointment and reservation systems for opticians, salons, restaurants, coaches, garages and service businesses.',
-  },
-  {
-    icon_name: 'Box',
-    title: 'Webapps',
-    short_description: 'Custom web applications such as dashboards, internal tools, client portals, planning systems and lead management systems.',
-  },
-  {
-    icon_name: 'Lock',
-    title: 'CMS & Admin Portals',
-    short_description: 'Secure management environments where business owners can update content, manage appointments, view requests and control important website information.',
-  },
-  {
-    icon_name: 'Car',
-    title: 'Automotive Systems',
-    short_description: 'Modern websites for car dealers, garages and automotive specialists. Built with vehicle pages, technical specifications, lead forms, appointment requests and admin tools to manage stock and customer enquiries.',
-  },
-  {
-    icon_name: 'PencilRuler',
-    title: 'Website Redesigns',
-    short_description: 'For businesses that already have a website but need a faster, clearer, more modern and more professional version.',
-  },
-];
+interface ServicesProps {
+  hideHeader?: boolean;
+}
 
-export function Services() {
+export function Services({ hideHeader = false }: ServicesProps) {
+  const { t, language } = useLanguage();
   const [services, setServices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const staticServices = [
+    {
+      icon_name: 'Globe',
+      title: language === 'en' ? 'Business Websites' : 'Bedrijfswebsites',
+      short_description: language === 'en' 
+        ? 'Modern websites for companies that want to present their business professionally online. Built with clear pages, strong structure, fast loading and a design that fits the brand.'
+        : 'Moderne websites voor bedrijven die zich online professioneel willen presenteren. Gebouwd met duidelijke pagina\'s, sterke structuur, snelle laadtijd en een design dat past bij het merk.',
+    },
+    {
+      icon_name: 'Sparkles',
+      title: language === 'en' ? 'Interactive Websites' : 'Interactieve Websites',
+      short_description: language === 'en'
+        ? 'Websites that feel alive with motion, smart forms, interactive sections, smooth transitions and clear customer flows.'
+        : 'Websites die tot leven komen met beweging, slimme formulieren, interactieve secties, soepele overgangen en duidelijke klantflows.',
+    },
+    {
+      icon_name: 'CalendarRange',
+      title: language === 'en' ? 'Booking Systems' : 'Boekingssystemen',
+      short_description: language === 'en'
+        ? 'Online appointment and reservation systems for opticians, salons, restaurants, coaches, garages and service businesses.'
+        : 'Online afspraak- en reserveringssystemen voor opticiens, salons, restaurants, coaches, garages en servicebedrijven.',
+    },
+    {
+      icon_name: 'Box',
+      title: language === 'en' ? 'Webapps' : 'Webapps',
+      short_description: language === 'en'
+        ? 'Custom web applications such as dashboards, internal tools, client portals, planning systems and lead management systems.'
+        : 'Maatwerk webapplicaties zoals dashboards, interne tools, klantportalen, planningssystemen en leadbeheersystemen.',
+    },
+    {
+      icon_name: 'Lock',
+      title: language === 'en' ? 'CMS & Admin Portals' : 'CMS & Admin Portalen',
+      short_description: language === 'en'
+        ? 'Secure management environments where business owners can update content, manage appointments, view requests and control important website information.'
+        : 'Beveiligde beheeromgevingen waar ondernemers content kunnen bijwerken, afspraken beheren, aanvragen bekijken en belangrijke website-informatie controleren.',
+    },
+    {
+      icon_name: 'Car',
+      title: language === 'en' ? 'Automotive Systems' : 'Automotive Systemen',
+      short_description: language === 'en'
+        ? 'Modern websites for car dealers, garages and automotive specialists. Built with vehicle pages, technical specifications, lead forms, appointment requests and admin tools to manage stock and customer enquiries.'
+        : 'Moderne websites voor autodealers, garages en automotive specialisten. Gebouwd met voertuigpagina\'s, technische specificaties, leadformulieren, afspraakaanvragen en admin-tools om voorraad en klantvragen te beheren.',
+    },
+    {
+      icon_name: 'PencilRuler',
+      title: language === 'en' ? 'Website Redesigns' : 'Website Redesigns',
+      short_description: language === 'en'
+        ? 'For businesses that already have a website but need a faster, clearer, more modern and more professional version.'
+        : 'Voor bedrijven die al een website hebben maar een snellere, duidelijkere, modernere en professionelere versie nodig hebben.',
+    },
+  ];
 
   useEffect(() => {
     const fetchServices = async () => {
@@ -73,19 +93,20 @@ export function Services() {
     };
 
     fetchServices();
-  }, []);
+  }, [language]);
   return (
     <section id="services" className="py-32 bg-white/[0.01]">
       <div className="container mx-auto px-6">
-        <div className="max-w-3xl mb-20">
-          <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
-            What I <span className="text-primary italic">build</span>
-          </h2>
-          <p className="text-white/60 text-lg">
-            I specialize in bridging the gap between high-end design and custom functionality. 
-            No generic templates—just solutions tailored to your brand.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="max-w-3xl mb-20">
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
+              {t('services.title')} <span className="text-primary italic">{t('services.title.accent')}</span>
+            </h2>
+            <p className="text-white/60 text-lg">
+              {t('services.subtitle')}
+            </p>
+          </div>
+        )}
 
         <AnimatePresence mode="wait">
           {loading ? (

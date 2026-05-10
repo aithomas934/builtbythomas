@@ -41,6 +41,12 @@ create table projects (
   featured_image_url text,
   live_demo_url text,
   case_study_url text,
+  problem text,
+  solution text,
+  result text,
+  tech_stack text[] default '{}',
+  client_type text,
+  project_year integer,
   status text not null default 'draft' check (status in ('draft', 'published')),
   featured boolean default false,
   sort_order integer default 0,
@@ -85,6 +91,9 @@ create table industries (
   features text[] default '{}',
   icon_name text,
   image_url text,
+  pain_points text[] default '{}',
+  recommended_features text[] default '{}',
+  cta_text text,
   status text not null default 'draft' check (status in ('draft', 'published')),
   sort_order integer default 0,
   created_at timestamptz default now(),
@@ -241,6 +250,65 @@ create table automotive_vehicle_images (
   created_at timestamptz default now()
 );
 
+-- O. PRICING PLANS
+create table pricing_plans (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  price text not null,
+  description text,
+  features text[] default '{}',
+  cta_label text,
+  cta_url text default '/contact',
+  is_popular boolean default false,
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  sort_order integer default 0,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- P. BLOG POSTS
+create table blog_posts (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  slug text unique not null,
+  excerpt text,
+  content text,
+  cover_image_url text,
+  category text,
+  reading_time text,
+  status text not null default 'published' check (status in ('draft', 'published')),
+  published_at timestamptz default now(),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- Q. BOOKING REQUESTS
+create table booking_requests (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  company text,
+  email text not null,
+  phone text,
+  preferred_date date,
+  preferred_time text,
+  project_type text,
+  message text,
+  status text not null default 'new' check (status in ('new', 'contacted', 'scheduled', 'closed')),
+  created_at timestamptz default now()
+);
+
+-- R. NEWSLETTER SUBSCRIBERS
+create table newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text unique not null,
+  name text,
+  company text,
+  website_url text,
+  source text,
+  status text not null default 'new' check (status in ('new', 'exported', 'contacted')),
+  created_at timestamptz default now()
+);
+
 -- 4. APPLY TRIGGERS
 create trigger set_projects_updated_at before update on projects for each row execute procedure handle_updated_at();
 create trigger set_services_updated_at before update on services for each row execute procedure handle_updated_at();
@@ -250,6 +318,8 @@ create trigger set_faqs_updated_at before update on faqs for each row execute pr
 create trigger set_demo_cards_updated_at before update on demo_cards for each row execute procedure handle_updated_at();
 create trigger set_automotive_vehicles_updated_at before update on automotive_vehicles for each row execute procedure handle_updated_at();
 create trigger set_profiles_updated_at before update on profiles for each row execute procedure handle_updated_at();
+create trigger set_pricing_plans_updated_at before update on pricing_plans for each row execute procedure handle_updated_at();
+create trigger set_blog_posts_updated_at before update on blog_posts for each row execute procedure handle_updated_at();
 
 -- 5. ROW LEVEL SECURITY (RLS)
 
@@ -280,6 +350,10 @@ alter table website_scan_requests enable row level security;
 alter table calculator_submissions enable row level security;
 alter table automotive_vehicles enable row level security;
 alter table automotive_vehicle_images enable row level security;
+alter table pricing_plans enable row level security;
+alter table blog_posts enable row level security;
+alter table booking_requests enable row level security;
+alter table newsletter_subscribers enable row level security;
 
 -- PROFILES Policies
 create policy "Public profiles are viewable by owner." on profiles for select using (auth.uid() = id);
@@ -342,6 +416,26 @@ create policy "Admins can manage vehicles." on automotive_vehicles for all using
 create policy "Vehicle images viewable if vehicle is published." on automotive_vehicle_images for select 
 using (exists (select 1 from automotive_vehicles where id = automotive_vehicle_images.vehicle_id and status = 'published'));
 create policy "Admins can manage vehicle images." on automotive_vehicle_images for all using (is_admin());
+
+-- PRICING PLANS Policies
+create policy "Published pricing plans are viewable by everyone." on pricing_plans for select using (status = 'published');
+create policy "Admins can manage pricing plans." on pricing_plans for all using (is_admin());
+
+-- BLOG POSTS Policies
+create policy "Published blog posts are viewable by everyone." on blog_posts for select using (status = 'published');
+create policy "Admins can manage blog posts." on blog_posts for all using (is_admin());
+
+-- BOOKING REQUESTS Policies
+create policy "Anyone can insert booking requests." on booking_requests for insert with check (true);
+create policy "Admins can view booking requests." on booking_requests for select using (is_admin());
+create policy "Admins can update booking requests." on booking_requests for update using (is_admin());
+create policy "Admins can delete booking requests." on booking_requests for delete using (is_admin());
+
+-- NEWSLETTER SUBSCRIBERS Policies
+create policy "Anyone can subscribe." on newsletter_subscribers for insert with check (true);
+create policy "Admins can manage subscribers." on newsletter_subscribers for select using (is_admin());
+create policy "Admins can update subscribers." on newsletter_subscribers for update using (is_admin());
+create policy "Admins can delete subscribers." on newsletter_subscribers for delete using (is_admin());
 
 -- 6. STORAGE POLICIES (Run this after creating the bucket 'website-images' in Supabase Dashboard)
 -- Insert policy (Allows admins to upload)

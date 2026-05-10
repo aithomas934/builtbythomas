@@ -1,4 +1,5 @@
 import React from 'react';
+import { SEO } from '../SEO';
 import { motion } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
@@ -6,7 +7,8 @@ import {
   Briefcase, Building2, MessageSquare, 
   HelpCircle, Play, Inbox, Scan, 
   Calculator, Car, Settings, LogOut,
-  ChevronRight
+  ChevronRight, CreditCard, Newspaper,
+  Calendar, Users, Navigation
 } from 'lucide-react';
 import { supabase } from '@/src/lib/supabase';
 
@@ -16,7 +18,11 @@ const menuItems = [
     { name: 'Uploads', icon: Upload, href: '/admin/uploads' },
   ]},
   { group: 'Content CMS', items: [
+    { name: 'Pages', icon: LayoutDashboard, href: '/admin/pages' },
+    { name: 'Navigation', icon: Navigation, href: '/admin/navigation' },
     { name: 'Projects', icon: FolderKanban, href: '/admin/projects' },
+    { name: 'Blog / Insights', icon: Newspaper, href: '/admin/blog' },
+    { name: 'Pricing', icon: CreditCard, href: '/admin/pricing' },
     { name: 'Services', icon: Briefcase, href: '/admin/services' },
     { name: 'Industries', icon: Building2, href: '/admin/industries' },
     { name: 'Testimonials', icon: MessageSquare, href: '/admin/testimonials' },
@@ -26,6 +32,8 @@ const menuItems = [
   ]},
   { group: 'Leads & Data', items: [
     { name: 'Contact Submissions', icon: Inbox, href: '/admin/leads' },
+    { name: 'Booking Requests', icon: Calendar, href: '/admin/bookings' },
+    { name: 'Newsletter / Leads', icon: Users, href: '/admin/newsletter' },
     { name: 'Website Scans', icon: Scan, href: '/admin/scans' },
     { name: 'Calculator', icon: Calculator, href: '/admin/calculator' },
   ]},
@@ -49,6 +57,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <div className="min-h-screen bg-[#050505] text-white flex">
+      <SEO robots="noindex, nofollow" />
       {/* Sidebar */}
       <aside className="w-80 border-r border-white/5 bg-black/50 backdrop-blur-xl p-8 flex flex-col sticky top-0 h-screen hidden lg:flex">
         <div className="mb-12">
